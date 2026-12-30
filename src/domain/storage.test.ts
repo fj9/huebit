@@ -23,11 +23,11 @@ describe('storage', () => {
   it('falls back on a wrong version, bad shape or bad JSON', () => {
     const s = fake();
     const fb = { v: 1, n: 0 };
-    s.setItem('myapp:thing', JSON.stringify({ v: 2, n: 5 }));
+    s.setItem('huebit:thing', JSON.stringify({ v: 2, n: 5 }));
     expect(load('thing', 1, fb, isThing, s)).toBe(fb);
-    s.setItem('myapp:thing', JSON.stringify({ v: 1, n: 'x' }));
+    s.setItem('huebit:thing', JSON.stringify({ v: 1, n: 'x' }));
     expect(load('thing', 1, fb, isThing, s)).toBe(fb);
-    s.setItem('myapp:thing', '{nope');
+    s.setItem('huebit:thing', '{nope');
     expect(load('thing', 1, fb, isThing, s)).toBe(fb);
   });
   it('does not throw when storage fails', () => {
@@ -42,6 +42,6 @@ describe('storage', () => {
     expect(text).not.toContain('other:x');
     const b = fake();
     expect(importAll(text, b)).toBe(1);
-    expect(b.getItem('myapp:thing')).not.toBeNull();
+    expect(b.getItem('huebit:thing')).not.toBeNull();
   });
 });
