@@ -18,3 +18,27 @@ nav [aria-current='true'] { border-color: var(--accent); font-weight: 600; }
 .update-prompt { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 584px; margin: 0 auto;
   display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
 .update-prompt p { flex: 1; margin: 0; }
+.habit-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: var(--space); }
+.habit-list [aria-pressed='true'] { border: 2px solid var(--accent); font-weight: 600; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; }
+.new-habit { display: grid; gap: 12px; justify-items: start; margin-bottom: var(--space); }
+.new-habit input[type='text'] { display: block; font: inherit; min-height: var(--tap); width: 100%; }
+.new-habit > label { width: 100%; }
+.new-habit fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.swatch { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 8px; }
+.swatch input { width: 20px; height: 20px; accent-color: #111; }
+.month-nav { display: flex; align-items: center; justify-content: space-between; }
+.month-nav h2 { margin: 0; font-size: 1.2rem; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
+.weekday { text-align: center; color: var(--muted); font-size: var(--fs-sm); }
+.pixel { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--text); }
+.pixel.done { color: #111; border-color: transparent; font-weight: 600; }
+.pixel.today { border: 2px solid var(--text); }
+.pixel:disabled { opacity: 0.35; cursor: default; }
+button, input[type='text'] { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; }
+button.link { border: 0; }
+button:disabled { opacity: 0.5; cursor: default; }
+.habit-list [aria-pressed='true'], nav [aria-current='true'] { border-color: var(--accent); }
+.pixel { border-radius: 6px; }
+.pixel:disabled { opacity: 0.35; }
+.pixel.today { border: 2px solid var(--text); }

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import { About } from './About';
 import { Footer } from './Footer';
+import { Home } from './Home';
 import { UpdatePrompt } from './UpdatePrompt';
 import { APP_NAME, TAGLINE } from './config';
 
@@ -18,7 +19,7 @@ export function App() {
           <button type="button" onClick={() => setTab('about')} aria-current={tab === 'about'}>About</button>
         </nav>
       </header>
-      <main>{tab === 'home' ? <p>Replace this with the app's main section.</p> : <About />}</main>
+      <main>{tab === 'home' ? <Home /> : <About />}</main>
       <Footer onAbout={() => setTab('about')} />
       <UpdatePrompt />
     </div>
