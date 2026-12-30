@@ -20,6 +20,14 @@ export function App() {
   const [page, setPage] = useState(pageFromHash);
   const [menu, setMenu] = useState(false);
   const [settings, setSettings] = useState(loadSettings);
+  const [restores, setRestores] = useState(0); // bumping this makes Home reload from storage
+
+  function restored() {
+    const next = loadSettings();
+    setSettings(next);
+    applySettings(next);
+    setRestores(restores + 1);
+  }
 
   useEffect(() => {
     const onHash = () => setPage(pageFromHash());
@@ -60,9 +68,9 @@ export function App() {
       </header>
       <main>
         {/* Home stays mounted so the chosen habit and period are kept. */}
-        <div hidden={page !== 'home'}><Home /></div>
+        <div hidden={page !== 'home'}><Home key={restores} /></div>
         {page !== 'home' && <button type="button" onClick={() => go('home')}>‹ Back to habits</button>}
-        {page === 'settings' && <SettingsPage settings={settings} onChange={change} />}
+        {page === 'settings' && <SettingsPage settings={settings} onChange={change} onRestored={restored} />}
         {page === 'about' && <About />}
       </main>
       <Footer onAbout={() => go('about')} />

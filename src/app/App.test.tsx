@@ -25,4 +25,20 @@ describe('App', () => {
     fireEvent.click(screen.getByLabelText('Jewel'));
     expect(localStorage.getItem('huebit:settings')).toContain('jewel');
   });
+
+  it('restores a copy only after confirming, and refuses a bad file', async () => {
+    localStorage.clear();
+    location.hash = '#/settings';
+    render(<App />);
+    const input = screen.getByLabelText('Restore from a copy');
+    const pick = (text: string) => fireEvent.change(input, { target: { files: [{ text: async () => text }] } });
+    pick('nonsense');
+    expect(await screen.findByText(/Nothing was changed/)).toBeTruthy();
+    pick(JSON.stringify({ 'huebit:habits': JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Restored', color: '#f472b6', days: [] }] }) }));
+    const yes = await screen.findByText('Replace my data');
+    expect(localStorage.getItem('huebit:habits')).toBeNull();
+    fireEvent.click(yes);
+    expect(await screen.findByText('Restored', { selector: '.habit-list button' })).toBeTruthy();
+    location.hash = '';
+  });
 });
