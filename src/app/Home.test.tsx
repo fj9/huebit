@@ -46,6 +46,17 @@ describe('Home', () => {
     expect((await screen.findByRole('button', { name: '2 March 2026' })).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('logs a day from the circular month', async () => {
+    localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Read', color: '#f472b6', days: [] }] }));
+    render(<Home />);
+    fireEvent.click(button('Circle'));
+    await screen.findByRole('group', { name: 'Circular month' });
+    fireEvent.click(screen.getByRole('button', { name: '3 December 2026' }));
+    await vi.waitFor(() => expect(localStorage.getItem('huebit:habits')).toContain('2026-12-03'));
+    fireEvent.click(screen.getByRole('button', { name: '20 December 2026' }));
+    expect(localStorage.getItem('huebit:habits')).not.toContain('2026-12-20');
+  });
+
   it('renames a habit, keeping its days, and deletes only after confirming', async () => {
     localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Raed', color: '#f472b6', days: ['2026-12-01'] }] }));
     render(<Home />);
