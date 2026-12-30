@@ -28,9 +28,10 @@ Colouring in pixels is "a great, aesthetic way to make habits stick", similar to
 All [Stated].
 
 - **Views:** Year in Pixels, Quarter, Month and Week. Month and Year each also have a circular layout.
-- **Tracking modes:** a single habit in depth, or multiple habits together. "Together" covers both separate grids on one screen and one shared grid.
+- **Tracking modes:** a single habit in depth, or multiple habits together. "Together" means separate grids on one screen. A pixel shows one habit, so there is no shared grid (owner's change after first approval).
 - **Data types:** binary completion, or graded values on a colour scale (for example mood or minutes of exercise), using mapped colours. Graded habits start with default levels that can be edited per habit.
 - **Past days:** any past day can be filled in or corrected.
+- **Managing habits:** habits can be renamed and deleted.
 - **Visual customisation:** curated, pre-made themes, plus a colour picker for custom palettes.
 - **Data:** CSV export for use in tools such as Google Sheets, plus a JSON backup that can be restored.
 
@@ -90,7 +91,7 @@ None outstanding.
 
 ## 10. Risks
 
-- Everything is in the first release, including two tracking modes, two multi-habit layouts, two data types, circular Month and Year views and two kinds of theming, so it could be slow to arrive. [Assumption]
+- Everything is in the first release, including two tracking modes, two data types, circular Month and Year views and two kinds of theming, so it could be slow to arrive. [Assumption]
 - With data held only on the device, clearing browser data or losing the phone could lose history recorded since the last backup. [Assumption]
 - Year view puts many days on a phone screen, which may make pixels hard to tap at the template's 44px minimum. [Assumption]
 - Custom palettes could produce colours that are hard to tell apart, weakening the at-a-glance view. [Assumption]
