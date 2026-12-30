@@ -1,5 +1,6 @@
+import { COLORS } from '../domain/habits';
 import { PALETTES } from '../domain/palettes';
-import type { Settings } from '../domain/settings';
+import { paletteColors, type Settings } from '../domain/settings';
 
 const THEMES = [['', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']] as const;
 const SIZES = [['', 'Normal'], ['large', 'Large'], ['larger', 'Larger']] as const;
@@ -35,6 +36,28 @@ export function SettingsPage({ settings, onChange }: Props) {
             <span aria-hidden="true">{p.colors.map((c) => <span key={c} class="dot" style={{ background: c }} />)}</span>
           </label>
         ))}
+        <label class="choice theme-choice">
+          <input
+            type="radio"
+            name="palette"
+            checked={settings.palette === 'custom'}
+            onChange={() => onChange({ ...settings, palette: 'custom', custom: settings.custom ?? paletteColors(settings) })}
+          />
+          <span class="theme-name">Custom</span>
+        </label>
+        {settings.palette === 'custom' && (
+          <div class="row">
+            {paletteColors(settings).map((color, i) => (
+              <input
+                key={i}
+                type="color"
+                aria-label={`Colour ${i + 1}, replaces ${COLORS[i].name}`}
+                value={color}
+                onInput={(e) => onChange({ ...settings, custom: paletteColors(settings).map((c, j) => (j === i ? e.currentTarget.value : c)) })}
+              />
+            ))}
+          </div>
+        )}
       </fieldset>
     </div>
   );
