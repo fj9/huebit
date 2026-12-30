@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { today as todayKey } from '../domain/dates';
-import { addHabit, loadHabits, saveHabits, toggleDay, type HabitData } from '../domain/habits';
+import { addHabit, deleteHabit, loadHabits, renameHabit, saveHabits, toggleDay, type HabitData } from '../domain/habits';
+import { ManageHabit } from './ManageHabit';
 import { MonthView } from './MonthView';
 import { NewHabit } from './NewHabit';
 
@@ -8,6 +9,7 @@ export function Home() {
   const [data, setData] = useState(loadHabits);
   const [selected, setSelected] = useState<string>();
   const [adding, setAdding] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [failed, setFailed] = useState(false);
   const [today, setToday] = useState(() => todayKey());
   const habit = data.habits.find((h) => h.id === selected) ?? data.habits[0];
@@ -37,8 +39,24 @@ export function Home() {
               </button>
             ))}
             <button type="button" aria-expanded={adding} onClick={() => setAdding(!adding)}>{adding ? 'Cancel' : '+ New habit'}</button>
+            <button type="button" aria-expanded={managing} onClick={() => setManaging(!managing)}>{managing ? 'Done' : 'Edit habit'}</button>
           </div>
         </>
+      )}
+      {habit && managing && (
+        <ManageHabit
+          key={habit.id}
+          habit={habit}
+          onRename={(name) => {
+            update(renameHabit(data, habit.id, name));
+            setManaging(false);
+          }}
+          onDelete={() => {
+            update(deleteHabit(data, habit.id));
+            setSelected(undefined);
+            setManaging(false);
+          }}
+        />
       )}
       {(adding || !habit) && (
         <NewHabit

@@ -34,6 +34,14 @@ export function addHabit(data: HabitData, name: string, color: string, id = Date
   return { ...data, habits: [...data.habits, { id, name: trimmed, color, days: [] }] };
 }
 
+export function renameHabit(data: HabitData, id: string, name: string): HabitData {
+  const trimmed = name.trim();
+  if (!trimmed) return data;
+  return { ...data, habits: data.habits.map((h) => (h.id === id ? { ...h, name: trimmed } : h)) };
+}
+
+export const deleteHabit = (data: HabitData, id: string): HabitData => ({ ...data, habits: data.habits.filter((h) => h.id !== id) });
+
 /** Mark or unmark a day. Future days are left alone. */
 export function toggleDay(data: HabitData, id: string, day: string, today: string): HabitData {
   if (day > today) return data;

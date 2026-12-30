@@ -27,4 +27,20 @@ describe('Home', () => {
     fireEvent.click(button('Previous month'));
     expect(await screen.findByText('November 2026')).toBeTruthy();
   });
+
+  it('renames a habit, keeping its days, and deletes only after confirming', async () => {
+    localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Raed', color: '#f472b6', days: ['2026-12-01'] }] }));
+    render(<Home />);
+    fireEvent.click(button('Edit habit'));
+    fireEvent.input(await screen.findByLabelText('Rename habit'), { target: { value: 'Read' } });
+    fireEvent.click(await screen.findByText('Save name'));
+    expect(await screen.findByRole('button', { name: 'Read' })).toBeTruthy();
+    expect(button('1 December 2026').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(button('Edit habit'));
+    fireEvent.click(await screen.findByText('Delete habit'));
+    expect(localStorage.getItem('huebit:habits')).toContain('Read');
+    fireEvent.click(await screen.findByText('Delete for good'));
+    expect(await screen.findByLabelText('Habit name')).toBeTruthy();
+    expect(localStorage.getItem('huebit:habits')).not.toContain('Read');
+  });
 });
