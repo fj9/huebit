@@ -27,8 +27,8 @@ nav [aria-current='true'] { border-color: var(--accent); font-weight: 600; }
 .new-habit fieldset { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
 .swatch { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 8px; }
 .swatch input { width: 20px; height: 20px; accent-color: #111; }
-.month-nav { display: flex; align-items: center; justify-content: space-between; }
-.month-nav h2 { margin: 0; font-size: 1.2rem; }
+.period-nav { display: flex; align-items: center; justify-content: space-between; }
+.period-nav h2 { margin: 0; font-size: 1.2rem; }
 .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
 .weekday { text-align: center; color: var(--muted); font-size: var(--fs-sm); }
 .pixel { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--text); }
@@ -58,3 +58,11 @@ input[type='color'] { width: var(--tap); height: var(--tap); padding: 2px; borde
 .sheet p { margin: 0 0 8px; }
 .sheet .row + .row { margin-top: 8px; }
 .sheet [aria-pressed='true'] { border: 3px solid var(--text); font-weight: 600; }
+.views { margin-bottom: 8px; }
+.views [aria-pressed='true'] { border: 2px solid var(--accent); font-weight: 600; }
+.year-grid { display: grid; grid-template-columns: 20px repeat(12, minmax(0, 1fr)); gap: 2px; margin-top: 8px; }
+.year-days, .year-month { display: grid; grid-template-rows: 20px repeat(31, 14px); gap: 2px; align-content: start; }
+.year-days span { font-size: 0.625rem; line-height: 14px; color: var(--muted); text-align: right; }
+button.year-month { min-width: 0; padding: 0; border: 0; border-radius: 0; font-size: var(--fs-sm); }
+.year-month i { border: 1px solid var(--line); border-radius: 3px; }
+.year-month i.today { border: 2px solid var(--text); }
