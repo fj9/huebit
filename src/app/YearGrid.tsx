@@ -2,6 +2,7 @@ import { paint } from '../domain/color';
 import { monthGrid } from '../domain/dates';
 import { loggedDays, type Habit } from '../domain/habits';
 import { periodTitle } from '../domain/period';
+import { useThemed } from './theme';
 
 type Props = { year: number; habit: Habit; today: string; onMonth: (firstDay: string) => void };
 
@@ -9,6 +10,7 @@ type Props = { year: number; habit: Habit; today: string; onMonth: (firstDay: st
 // one by one, so each month's column is a single button that opens that month.
 export function YearGrid({ year, habit, today, onMonth }: Props) {
   const logged = loggedDays(habit);
+  const base = useThemed()(habit.color);
   return (
     <div class="year-grid">
       <div class="year-days" aria-hidden="true">
@@ -30,7 +32,7 @@ export function YearGrid({ year, habit, today, onMonth }: Props) {
           >
             <span aria-hidden="true">{name[0]}</span>
             {days.map((day) => {
-              const painted = paint(habit, day);
+              const painted = paint(habit, day, base);
               return <i key={day} data-day={day} class={day === today ? 'today' : undefined} style={painted && { background: painted.color }} />;
             })}
           </button>

@@ -6,8 +6,10 @@ import { ManageHabit } from './ManageHabit';
 import { HabitPeriod } from './HabitPeriod';
 import { NewHabit } from './NewHabit';
 import { PeriodNav, type Period } from './PeriodNav';
+import { useThemed } from './theme';
 
 export function Home() {
+  const themed = useThemed();
   const [data, setData] = useState(loadHabits);
   const [selected, setSelected] = useState<string>();
   const [adding, setAdding] = useState(false);
@@ -73,7 +75,7 @@ export function Home() {
                 setPicking(undefined);
               }}
             >
-              <span class="dot" style={{ background: h.color }} />
+              <span class="dot" style={{ background: themed(h.color) }} />
               {h.name}
             </button>
           ))}
@@ -91,7 +93,7 @@ export function Home() {
                 checked={!hidden.includes(h.id)}
                 onChange={() => setHidden(hidden.includes(h.id) ? hidden.filter((x) => x !== h.id) : [...hidden, h.id])}
               />
-              <span class="dot" style={{ background: h.color }} />
+              <span class="dot" style={{ background: themed(h.color) }} />
               {h.name}
             </label>
           ))}
