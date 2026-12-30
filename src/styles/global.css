@@ -47,3 +47,14 @@ button:disabled { opacity: 0.5; cursor: default; }
 .panel label { width: 100%; }
 input[type='text'] { display: block; width: 100%; font: inherit; min-height: var(--tap); padding: 0 8px; }
 button.danger { color: #e5484d; border-color: #e5484d; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.choice { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); }
+.levels { display: grid; gap: 8px; justify-items: start; width: 100%; }
+.levels h3 { margin: 0; font-size: var(--fs); }
+.levels input[type='text'] { flex: 1; min-width: 0; width: auto; }
+input[type='color'] { width: var(--tap); height: var(--tap); padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 584px; margin: 0 auto; z-index: 2;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: 0 4px 24px rgb(0 0 0 / 0.3); }
+.sheet p { margin: 0 0 8px; }
+.sheet .row + .row { margin-top: 8px; }
+.sheet [aria-pressed='true'] { border: 3px solid var(--text); font-weight: 600; }
