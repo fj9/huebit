@@ -1,0 +1,18 @@
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --muted: #5c5c66;
+  --line: #e2e2e8;
+  --accent: #4f46e5;
+  --fs-sm: 0.875rem;
+  --fs: 1rem;
+  --space: 16px;
+  --tap: 44px;
+  font-size: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --bg: #121216; --text: #f2f2f5; --muted: #a0a0ab; --line: #2c2c34; --accent: #8b85ff; }
+}
+:root[data-theme='dark'] { --bg: #121216; --text: #f2f2f5; --muted: #a0a0ab; --line: #2c2c34; --accent: #8b85ff; }
+:root[data-text='large'] { font-size: 118%; }
+:root[data-text='larger'] { font-size: 135%; }

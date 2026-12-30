@@ -1,0 +1,56 @@
+name: New app idea
+description: A product idea. A human adds the `spec-me` label to queue the brief.
+title: "Idea: "
+labels: ["feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Say what you know, and leave out what you do not. The spec agent will not invent
+        market or audience facts; anything missing becomes an open question for you.
+        Do not paste secrets or credentials here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Knitting
+        - Craft
+        - Cooking
+        - Fashion
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Who is this for? Include anything you actually know about them.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem do they have, or what do they want to do?
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: Done means
+      description: How will you know it worked? Numbers or observable outcomes are best.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: Optional. What would you make? Rough is fine.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints (and anything out of scope)
+      description: Time, budget, tools, things you do not want. Write "none known" if that is true.
+    validations:
+      required: true

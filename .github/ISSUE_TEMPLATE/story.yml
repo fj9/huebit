@@ -1,0 +1,25 @@
+name: Story
+description: One piece of work for this app. Link it to its epic.
+labels: ["feature"]
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: Issue number of the epic or idea this belongs to, e.g. #1
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: As a [who], I want [what], so that [why].
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: A checklist that says when this is done.
+      value: |
+        - [ ] 
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+node_modules
+dist
+# Local-only agent files (ADR-0005)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Written by `pdlc collect`; untrusted issue text, never committed (ADR-0010)
+.spec-input/

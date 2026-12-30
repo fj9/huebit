@@ -1,0 +1,10 @@
+feature|a2eeef|New capability
+content|c5def5|Words, copy and the About page
+marketing|f9d0c4|Launch and promotion
+bug|d73a4a|Something is broken
+spec-me|0e8a16|Queue the spec stage (human adds this)
+plan-me|0e8a16|Queue the plan stage (human adds this)
+review-me|0e8a16|Queue the review stage (human adds this)
+launch-me|0e8a16|Queue the launch stage (human adds this)
+agent-queued|5319e7|Waiting for you to run pdlc (added by workflow)
+awaiting-review|fbca04|Agent output is waiting for your review (added by pdlc)
