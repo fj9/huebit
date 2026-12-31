@@ -42,3 +42,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .pixel { border-radius: 6px; }
 .pixel:disabled { opacity: 0.35; }
 .pixel.today { border: 2px solid var(--text); }
+.panel { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: var(--space); justify-items: start; }
+.panel form { display: grid; gap: 8px; justify-items: start; width: 100%; }
+.panel label { width: 100%; }
+input[type='text'] { display: block; width: 100%; font: inherit; min-height: var(--tap); padding: 0 8px; }
+button.danger { color: #e5484d; border-color: #e5484d; }
