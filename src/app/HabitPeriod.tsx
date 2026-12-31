@@ -1,5 +1,6 @@
 import type { Habit } from '../domain/habits';
 import { parts, periodTitle, quarterMonths, weekDays } from '../domain/period';
+import { MonthCircle, YearCircle } from './Circle';
 import { MonthGrid } from './MonthGrid';
 import type { Period } from './PeriodNav';
 import { Pixel } from './Pixel';
@@ -11,7 +12,8 @@ type Props = { habit: Habit; period: Period; today: string; onDay: (day: string)
 export function HabitPeriod({ habit, period, today, onDay, onChange }: Props) {
   const { year, month } = parts(period.anchor);
   if (period.view === 'year') {
-    return <YearGrid year={year} habit={habit} today={today} onMonth={(anchor) => onChange({ view: 'month', anchor })} />;
+    const Year = period.circle ? YearCircle : YearGrid;
+    return <Year year={year} habit={habit} today={today} onMonth={(anchor) => onChange({ ...period, view: 'month', anchor })} />;
   }
   if (period.view === 'week') {
     return (
@@ -37,5 +39,6 @@ export function HabitPeriod({ habit, period, today, onDay, onChange }: Props) {
       </>
     );
   }
-  return <MonthGrid shown={{ year, month }} habit={habit} today={today} onDay={onDay} />;
+  const Month = period.circle ? MonthCircle : MonthGrid;
+  return <Month shown={{ year, month }} habit={habit} today={today} onDay={onDay} />;
 }
