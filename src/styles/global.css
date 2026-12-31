@@ -84,3 +84,6 @@ button.year-month { min-width: 0; padding: 0; border: 0; border-radius: 0; font-
 .settings fieldset { display: flex; flex-wrap: wrap; column-gap: 16px; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 var(--space); }
 .theme-choice { width: 100%; }
 .theme-name { min-width: 4.5em; }
+.data { display: grid !important; gap: 8px; justify-items: start; }
+.data p { margin: 0; }
+.data input[type='file'] { display: block; min-height: var(--tap); max-width: 100%; }

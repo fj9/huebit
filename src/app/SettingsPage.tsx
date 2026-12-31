@@ -1,13 +1,14 @@
 import { COLORS } from '../domain/habits';
 import { PALETTES } from '../domain/palettes';
 import { paletteColors, type Settings } from '../domain/settings';
+import { DataSettings } from './DataSettings';
 
 const THEMES = [['', 'Same as phone'], ['light', 'Light'], ['dark', 'Dark']] as const;
 const SIZES = [['', 'Normal'], ['large', 'Large'], ['larger', 'Larger']] as const;
 
-type Props = { settings: Settings; onChange: (settings: Settings) => void };
+type Props = { settings: Settings; onChange: (settings: Settings) => void; onRestored: () => void };
 
-export function SettingsPage({ settings, onChange }: Props) {
+export function SettingsPage({ settings, onChange, onRestored }: Props) {
   return (
     <div class="settings">
       <h2>Settings</h2>
@@ -59,6 +60,7 @@ export function SettingsPage({ settings, onChange }: Props) {
           </div>
         )}
       </fieldset>
+      <DataSettings onRestored={onRestored} />
     </div>
   );
 }
