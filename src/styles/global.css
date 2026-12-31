@@ -87,3 +87,6 @@ button.year-month { min-width: 0; padding: 0; border: 0; border-radius: 0; font-
 .data { display: grid !important; gap: 8px; justify-items: start; }
 .data p { margin: 0; }
 .data input[type='file'] { display: block; min-height: var(--tap); max-width: 100%; }
+.logo { border-radius: 10px; }
+.title { flex: 1; min-width: 0; }
+.about h3 { font-size: var(--fs); margin-bottom: 0; }

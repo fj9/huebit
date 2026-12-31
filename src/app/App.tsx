@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { applySettings, loadSettings, paletteColors, saveSettings, type Settings } from '../domain/settings';
 import { About } from './About';
 import { Footer } from './Footer';
+import { Help } from './Help';
 import { Home } from './Home';
 import { SettingsPage } from './SettingsPage';
 import { PaletteContext } from './theme';
@@ -10,6 +11,7 @@ import { APP_NAME, TAGLINE } from './config';
 
 const PAGES = [
   { id: 'settings', label: 'Settings' },
+  { id: 'help', label: 'Help' },
   { id: 'about', label: 'About' },
 ] as const;
 type Page = 'home' | (typeof PAGES)[number]['id'];
@@ -52,7 +54,8 @@ export function App() {
     <PaletteContext.Provider value={paletteColors(settings)}>
     <div class="shell">
       <header class="app-header">
-        <div>
+        <img class="logo" src="favicon.svg" alt="" width="44" height="44" />
+        <div class="title">
           <h1>{APP_NAME}</h1>
           <p>{TAGLINE}</p>
         </div>
@@ -71,6 +74,7 @@ export function App() {
         <div hidden={page !== 'home'}><Home key={restores} /></div>
         {page !== 'home' && <button type="button" onClick={() => go('home')}>‹ Back to habits</button>}
         {page === 'settings' && <SettingsPage settings={settings} onChange={change} onRestored={restored} />}
+        {page === 'help' && <Help />}
         {page === 'about' && <About />}
       </main>
       <Footer onAbout={() => go('about')} />

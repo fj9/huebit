@@ -41,4 +41,15 @@ describe('App', () => {
     expect(await screen.findByText('Restored', { selector: '.habit-list button' })).toBeTruthy();
     location.hash = '';
   });
+
+  it('has Help from the menu, and a finished About page', async () => {
+    location.hash = '';
+    render(<App />);
+    fireEvent.click(screen.getByText('Menu'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Help' }));
+    expect(await screen.findByText(/Clearing browser data/, { selector: 'strong' })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'About' })[0]);
+    expect((await screen.findByText('About Huebit')).closest('.about')!.textContent).not.toMatch(/\[|\]/);
+    location.hash = '';
+  });
 });
