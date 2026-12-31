@@ -38,6 +38,14 @@ describe('Home', () => {
     expect(await screen.findByRole('button', { name: '14 December 2026, High' })).toBeTruthy();
   });
 
+  it('shows the year and opens a month from it', async () => {
+    localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Read', color: '#f472b6', days: ['2026-03-02'] }] }));
+    render(<Home />);
+    fireEvent.click(button('Year'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open March 2026, 1 day logged' }));
+    expect((await screen.findByRole('button', { name: '2 March 2026' })).getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('renames a habit, keeping its days, and deletes only after confirming', async () => {
     localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Raed', color: '#f472b6', days: ['2026-12-01'] }] }));
     render(<Home />);

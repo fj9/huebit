@@ -3,8 +3,9 @@ import { today as todayKey } from '../domain/dates';
 import { addHabit, deleteHabit, loadHabits, renameHabit, saveHabits, setLevels, setValue, toggleDay, type HabitData } from '../domain/habits';
 import { LevelPicker } from './LevelPicker';
 import { ManageHabit } from './ManageHabit';
-import { MonthView } from './MonthView';
+import { HabitPeriod } from './HabitPeriod';
 import { NewHabit } from './NewHabit';
+import { PeriodNav, type Period } from './PeriodNav';
 
 export function Home() {
   const [data, setData] = useState(loadHabits);
@@ -14,6 +15,7 @@ export function Home() {
   const [picking, setPicking] = useState<string>();
   const [failed, setFailed] = useState(false);
   const [today, setToday] = useState(() => todayKey());
+  const [period, setPeriod] = useState<Period>(() => ({ view: 'month', anchor: todayKey() }));
   const habit = data.habits.find((h) => h.id === selected) ?? data.habits[0];
 
   // An installed app can stay open past midnight.
@@ -82,7 +84,12 @@ export function Home() {
           }}
         />
       )}
-      {habit && <MonthView habit={habit} today={today} onDay={logDay} />}
+      {habit && (
+        <section aria-label={habit.name}>
+          <PeriodNav period={period} today={today} onChange={setPeriod} />
+          <HabitPeriod habit={habit} period={period} today={today} onDay={logDay} onChange={setPeriod} />
+        </section>
+      )}
       {habit?.levels && picking && (
         <LevelPicker
           habit={habit}
