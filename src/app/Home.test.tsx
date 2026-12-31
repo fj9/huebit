@@ -28,6 +28,16 @@ describe('Home', () => {
     expect(await screen.findByText('November 2026')).toBeTruthy();
   });
 
+  it('logs a level on a graded habit', async () => {
+    render(<Home />);
+    fireEvent.input(screen.getByLabelText('Habit name'), { target: { value: 'Mood' } });
+    fireEvent.click(screen.getByLabelText('Graded scale'));
+    fireEvent.click(await screen.findByText('Add habit'));
+    fireEvent.click(await screen.findByRole('button', { name: '14 December 2026' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'High' }));
+    expect(await screen.findByRole('button', { name: '14 December 2026, High' })).toBeTruthy();
+  });
+
   it('renames a habit, keeping its days, and deletes only after confirming', async () => {
     localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Raed', color: '#f472b6', days: ['2026-12-01'] }] }));
     render(<Home />);

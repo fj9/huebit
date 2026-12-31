@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { today as todayKey } from '../domain/dates';
-import { addHabit, deleteHabit, loadHabits, renameHabit, saveHabits, toggleDay, type HabitData } from '../domain/habits';
+import { addHabit, deleteHabit, loadHabits, renameHabit, saveHabits, setLevels, setValue, toggleDay, type HabitData } from '../domain/habits';
+import { LevelPicker } from './LevelPicker';
 import { ManageHabit } from './ManageHabit';
 import { MonthView } from './MonthView';
 import { NewHabit } from './NewHabit';
@@ -10,6 +11,7 @@ export function Home() {
   const [selected, setSelected] = useState<string>();
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState(false);
+  const [picking, setPicking] = useState<string>();
   const [failed, setFailed] = useState(false);
   const [today, setToday] = useState(() => todayKey());
   const habit = data.habits.find((h) => h.id === selected) ?? data.habits[0];
@@ -26,6 +28,11 @@ export function Home() {
     setFailed(!saveHabits(next));
   }
 
+  function logDay(day: string) {
+    if (habit.levels) setPicking(day);
+    else update(toggleDay(data, habit.id, day, todayKey()));
+  }
+
   return (
     <>
       {failed && <p role="alert">This could not be saved. Your browser may be in private mode, or out of space.</p>}
@@ -33,7 +40,10 @@ export function Home() {
         <>
           <div class="habit-list">
             {data.habits.map((h) => (
-              <button key={h.id} type="button" aria-pressed={h.id === habit.id} onClick={() => setSelected(h.id)}>
+              <button key={h.id} type="button" aria-pressed={h.id === habit.id} onClick={() => {
+                setSelected(h.id);
+                setPicking(undefined);
+              }}>
                 <span class="dot" style={{ background: h.color }} />
                 {h.name}
               </button>
@@ -51,6 +61,10 @@ export function Home() {
             update(renameHabit(data, habit.id, name));
             setManaging(false);
           }}
+          onLevels={(levels) => {
+            update(setLevels(data, habit.id, levels));
+            setManaging(false);
+          }}
           onDelete={() => {
             update(deleteHabit(data, habit.id));
             setSelected(undefined);
@@ -60,15 +74,26 @@ export function Home() {
       )}
       {(adding || !habit) && (
         <NewHabit
-          onAdd={(name, color) => {
-            const next = addHabit(data, name, color);
+          onAdd={(name, color, graded) => {
+            const next = addHabit(data, name, color, undefined, graded);
             update(next);
             setSelected(next.habits[next.habits.length - 1].id);
             setAdding(false);
           }}
         />
       )}
-      {habit && <MonthView habit={habit} today={today} onToggle={(day) => update(toggleDay(data, habit.id, day, todayKey()))} />}
+      {habit && <MonthView habit={habit} today={today} onDay={logDay} />}
+      {habit?.levels && picking && (
+        <LevelPicker
+          habit={habit}
+          day={picking}
+          onClose={() => setPicking(undefined)}
+          onPick={(level) => {
+            update(setValue(data, habit.id, picking, level, todayKey()));
+            setPicking(undefined);
+          }}
+        />
+      )}
     </>
   );
 }

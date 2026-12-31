@@ -1,12 +1,13 @@
 import { useState } from 'preact/hooks';
-import type { Habit } from '../domain/habits';
+import { loggedDays, type Habit, type Level } from '../domain/habits';
+import { LevelsEditor } from './LevelsEditor';
 
-type Props = { habit: Habit; onRename: (name: string) => void; onDelete: () => void };
+type Props = { habit: Habit; onRename: (name: string) => void; onLevels: (levels: Level[]) => void; onDelete: () => void };
 
-export function ManageHabit({ habit, onRename, onDelete }: Props) {
+export function ManageHabit({ habit, onRename, onLevels, onDelete }: Props) {
   const [name, setName] = useState(habit.name);
   const [confirming, setConfirming] = useState(false);
-  const count = habit.days.length;
+  const count = loggedDays(habit).length;
   return (
     <div class="panel">
       <form
@@ -21,6 +22,7 @@ export function ManageHabit({ habit, onRename, onDelete }: Props) {
         </label>
         <button type="submit" disabled={!name.trim()}>Save name</button>
       </form>
+      {habit.levels && <LevelsEditor habit={habit} onSave={onLevels} />}
       {confirming ? (
         <div role="alertdialog" aria-label="Confirm delete">
           <p>Delete “{habit.name}”? Its {count} logged {count === 1 ? 'day' : 'days'} will be lost. This cannot be undone.</p>
