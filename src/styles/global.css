@@ -72,6 +72,8 @@ button.year-month { min-width: 0; padding: 0; border: 0; border-radius: 0; font-
 .circle { display: block; width: 100%; height: auto; margin-top: 8px; }
 .circle path { fill: transparent; stroke: var(--line); stroke-width: 1; }
 .circle text { fill: var(--text); font-size: 10px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.circle .date { font-size: 11px; }
+.circle .ring-label { font-weight: 600; }
 .circle [role='button'] { cursor: pointer; }
 .circle [aria-disabled='true'] { opacity: 0.35; cursor: default; }
 .circle .today path, .circle path.today { stroke: var(--text); stroke-width: 2; }
