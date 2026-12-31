@@ -16,3 +16,11 @@ export function ringSlice(inner: number, outer: number, a: number, b: number): s
     'Z',
   ].join(' ');
 }
+
+const GAP = 40 / 360;
+
+/** Start and end turns of slot i (0 is the 1st) on a ring of 31 days, with the gap centred on 12 o'clock. */
+export function daySlot(i: number): [number, number] {
+  const width = (1 - GAP) / 31;
+  return [GAP / 2 + i * width, GAP / 2 + (i + 1) * width];
+}

@@ -51,10 +51,40 @@ describe('Home', () => {
     render(<Home />);
     fireEvent.click(button('Circle'));
     await screen.findByRole('group', { name: 'Circular month' });
-    fireEvent.click(screen.getByRole('button', { name: '3 December 2026' }));
+    fireEvent.click(screen.getByRole('button', { name: '3 December 2026, Read, not logged' }));
     await vi.waitFor(() => expect(localStorage.getItem('huebit:habits')).toContain('2026-12-03'));
-    fireEvent.click(screen.getByRole('button', { name: '20 December 2026' }));
+    fireEvent.click(await screen.findByRole('button', { name: '3 December 2026, Read, done' }));
+    await vi.waitFor(() => expect(localStorage.getItem('huebit:habits')).not.toContain('2026-12-03'));
+    fireEvent.click(button('15 December 2026, Read, not logged'));
+    await vi.waitFor(() => expect(localStorage.getItem('huebit:habits')).toContain('2026-12-15'));
+    expect(screen.getByRole('button', { name: '15 December 2026, Read, done' }).getAttribute('aria-current')).toBe('date');
+    fireEvent.click(button('20 December 2026, Read, future'));
     expect(localStorage.getItem('huebit:habits')).not.toContain('2026-12-20');
+  });
+
+  it('draws the circular month with a labelled gap, outer date numbers and blank missing dates', async () => {
+    vi.setSystemTime(new Date(2027, 1, 15, 12));
+    localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [{ id: 'a', name: 'Morning pages', color: '#f472b6', days: [] }] }));
+    render(<Home />);
+    fireEvent.click(button('Circle'));
+    const circle = await screen.findByRole('group', { name: 'Circular month' });
+    expect(circle.querySelector('.ring-label')!.textContent).toBe('Morning pa…');
+    expect(within(circle).getAllByRole('button')).toHaveLength(28);
+    const dates = [...circle.querySelectorAll('.date')];
+    expect(dates.map((d) => d.textContent)).toEqual(Array.from({ length: 28 }, (_, i) => String(i + 1)));
+    // Every number is further from the centre than the ring's outer edge.
+    for (const d of dates) expect(Math.hypot(Number(d.getAttribute('x')), Number(d.getAttribute('y')))).toBeGreaterThan(130);
+  });
+
+  it('reads out a graded level in the circular month', async () => {
+    localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [
+      { id: 'a', name: 'Mood', color: '#f472b6', days: [], levels: [{ id: 'l1', label: 'Low' }, { id: 'l2', label: 'High' }], values: {} },
+    ] }));
+    render(<Home />);
+    fireEvent.click(button('Circle'));
+    fireEvent.click(await screen.findByRole('button', { name: '14 December 2026, Mood, not logged' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'High' }));
+    expect(await screen.findByRole('button', { name: '14 December 2026, Mood, High' })).toBeTruthy();
   });
 
   it('compares chosen habits and logs from their grids', async () => {
