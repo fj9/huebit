@@ -1,0 +1,42 @@
+name: Change request
+description: Add or tweak a feature in this app. A human adds the `spec-me` label to queue the change spec.
+title: "Change: "
+labels: ["feature", "change"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Say what you know, and leave out what you do not. Anything missing becomes an
+        open question for you. Do not paste secrets or personal photos: this repo may
+        become public.
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change?
+      description: Describe the new or changed behaviour as the user would see it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What problem does this solve, or what does it make better?
+    validations:
+      required: true
+  - type: textarea
+    id: wireframes
+    attributes:
+      label: Wireframes, screenshots or sketches
+      description: Drag images into this box. Say what each one shows.
+  - type: textarea
+    id: references
+    attributes:
+      label: Research notes, similar apps or links
+      description: Optional. Drag in your own research notes (a .md or .txt file) and say what you like about each app. If GitHub refuses a .md file, rename it to .txt.
+  - type: textarea
+    id: outofscope
+    attributes:
+      label: Must not change, or out of scope
+      description: Write "none known" if that is true.
+    validations:
+      required: true
