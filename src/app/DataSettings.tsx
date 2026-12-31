@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { backupText, parseBackup, restore, type Backup } from '../domain/backup';
+import { toCsv } from '../domain/csv';
 import { today } from '../domain/dates';
 import { loadHabits } from '../domain/habits';
 import { saveFile } from './saveFile';
@@ -31,6 +32,8 @@ export function DataSettings({ onRestored }: { onRestored: () => void }) {
       <legend>Your data</legend>
       <p>Everything is stored on this device only. Clearing browser data deletes it, so save a copy now and then.</p>
       <button type="button" onClick={() => saveFile(`huebit-copy-${today()}.json`, backupText(), 'application/json')}>Save a copy</button>
+      {/* The BOM makes spreadsheets read accented names correctly. */}
+      <button type="button" onClick={() => saveFile(`huebit-${today()}.csv`, `\uFEFF${toCsv(loadHabits())}`, 'text/csv')}>Export CSV</button>
       <label>
         Restore from a copy
         <input type="file" accept=".json,application/json" onChange={(e) => choose(e.currentTarget)} />
