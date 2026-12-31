@@ -2,6 +2,7 @@ feature|a2eeef|New capability
 content|c5def5|Words, copy and the About page
 marketing|f9d0c4|Launch and promotion
 bug|d73a4a|Something is broken
+change|bfd4f2|Change to an existing app (added by the Change request form)
 spec-me|0e8a16|Queue the spec stage (human adds this)
 plan-me|0e8a16|Queue the plan stage (human adds this)
 review-me|0e8a16|Queue the review stage (human adds this)

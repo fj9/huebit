@@ -1,0 +1,20 @@
+name: Queue spec
+
+# Thin caller: all logic lives in the private factory repo (ADR-0002).
+# Runs when a human adds the `spec-me` label to an issue. It makes no model call and
+# needs no secrets: it checks the issue and notifies you to run `pdlc spec <n>` locally (ADR-0010).
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  queue:
+    if: github.event.label.name == 'spec-me'
+    # A called workflow can use at most what the caller grants.
+    permissions:
+      issues: write
+    # While proving the stages in the sandbox, @main is fine. Pin to a tag (@v1) once the factory
+    # stabilises (ADR-0002).
+    uses: fj9/symmetrical-funicular/.github/workflows/queue-spec.yml@main
