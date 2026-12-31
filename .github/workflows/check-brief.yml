@@ -1,18 +1,86 @@
-name: Check brief
+name: Check brief PR
 
-# Thin caller. Model-free checks on spec PRs (ADR-0009). No secrets.
+# Self-contained copy of the factory workflow, so it also works when this repo is public
+# (a public repo cannot call a reusable workflow stored in a private repo). Source:
+# fj9/symmetrical-funicular/.github/workflows/check-brief.yml. Keep the two in step by hand.
+
+# Model-free checks on a spec PR (ADR-0009, ADR-0010). Runs on `pull_request`
+# for same-repo branches named `spec/...`. No secrets and no model calls.
+#
+# Limit: on a Free private repo there is no branch protection, so nothing forces
+# this check to pass before a merge. It makes problems visible; the human
+# reviewer still decides (ADR-0009, "Honest limits").
+
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 
 permissions: {}
 
+concurrency:
+  group: check-brief-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   check:
+    name: Policy and format
     if: >-
+      github.event_name == 'pull_request' &&
       startsWith(github.event.pull_request.head.ref, 'spec/') &&
       github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
-    uses: fj9/symmetrical-funicular/.github/workflows/check-brief.yml@main
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Work out which file this spec PR may change
+        run: |
+          # spec/issue-<n> may add docs/brief.md (idea) or docs/changes/issue-<n>.md (change request).
+          n="${HEAD_REF#spec/issue-}"
+          case "$n" in ''|*[!0-9]*) echo "::error::Branch name must be spec/issue-<number>"; exit 1 ;; esac
+          echo "ALLOWED_FILES=docs/brief.md docs/changes/issue-$n.md" >> "$GITHUB_ENV"
+
+      - name: Policy, only the spec file may change
+        run: |
+          bad=0
+          while IFS=' ' read -r status file; do
+            [ -z "$file" ] && continue
+            case " $ALLOWED_FILES " in *" $file "*) ok=1 ;; *) ok=0 ;; esac
+            # Attached research and images, added by pdlc finish for change requests.
+            n="${HEAD_REF#spec/issue-}"
+            if [[ "$file" =~ ^docs/changes/issue-${n}/assets/asset-[0-9]+\.(png|jpg|gif|webp|pdf|md|txt)$ ]]; then ok=1; fi
+            if [ "$ok" = 0 ] || [ "$status" = "removed" ]; then
+              echo "::error::A spec PR may only add or edit its own spec file ($ALLOWED_FILES). See the log for the offending file."
+              echo "  offending: $status $file"
+              bad=1
+            fi
+          done < <(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | "\(.status) \(.filename)"')
+          exit $bad
+
+      - name: Validate the spec
+        run: |
+          n="${HEAD_REF#spec/issue-}"
+          if [ -f "docs/changes/issue-$n.md" ]; then f="docs/changes/issue-$n.md"; else f=docs/brief.md; fi
+          fail() { echo "::error::$1"; exit 1; }
+          test -s "$f" || fail "$f is missing or empty"
+          test "$(wc -c < "$f")" -lt 100000 || fail "$f is unexpectedly large"
+          head -n 1 "$f" | grep -q '^# ' || fail "$f does not start with a heading"
+          if grep -q '{{' "$f"; then fail "$f still has unreplaced {{placeholders}}"; fi
+          grep -qi 'open questions' "$f" || fail "$f has no Open questions section"
+          grep -qi 'assumptions' "$f" || fail "$f has no Assumptions section"
+          {
+            echo "### Spec check ($f)"
+            echo "- Assumption tags: $(grep -o '\[Assumption\]' "$f" | wc -l | tr -d ' ')"
+            echo "- Question tags: $(grep -o '\[Question\]' "$f" | wc -l | tr -d ' ')"
+            echo "- Stated tags: $(grep -o '\[Stated\]' "$f" | wc -l | tr -d ' ')"
+          } >> "$GITHUB_STEP_SUMMARY"
