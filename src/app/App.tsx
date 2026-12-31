@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
-import { applySettings, loadSettings, saveSettings, type Settings } from '../domain/settings';
+import { applySettings, loadSettings, paletteColors, saveSettings, type Settings } from '../domain/settings';
 import { About } from './About';
 import { Footer } from './Footer';
 import { Home } from './Home';
 import { SettingsPage } from './SettingsPage';
+import { PaletteContext } from './theme';
 import { UpdatePrompt } from './UpdatePrompt';
 import { APP_NAME, TAGLINE } from './config';
 
@@ -40,6 +41,7 @@ export function App() {
   }
 
   return (
+    <PaletteContext.Provider value={paletteColors(settings)}>
     <div class="shell">
       <header class="app-header">
         <div>
@@ -66,5 +68,6 @@ export function App() {
       <Footer onAbout={() => go('about')} />
       <UpdatePrompt />
     </div>
+    </PaletteContext.Provider>
   );
 }

@@ -22,5 +22,7 @@ describe('App', () => {
     fireEvent.click(await screen.findByLabelText('Dark'));
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(localStorage.getItem('huebit:settings')).toContain('dark');
+    fireEvent.click(screen.getByLabelText('Jewel'));
+    expect(localStorage.getItem('huebit:settings')).toContain('jewel');
   });
 });

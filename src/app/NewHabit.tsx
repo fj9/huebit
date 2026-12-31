@@ -1,7 +1,9 @@
 import { useState } from 'preact/hooks';
 import { COLORS } from '../domain/habits';
+import { useThemed } from './theme';
 
 export function NewHabit({ onAdd }: { onAdd: (name: string, color: string, graded: boolean) => void }) {
+  const themed = useThemed();
   const [name, setName] = useState('');
   const [color, setColor] = useState(COLORS[0].value);
   const [graded, setGraded] = useState(false);
@@ -22,7 +24,7 @@ export function NewHabit({ onAdd }: { onAdd: (name: string, color: string, grade
       <fieldset>
         <legend>Colour</legend>
         {COLORS.map((c) => (
-          <label key={c.value} class="swatch" style={{ background: c.value }}>
+          <label key={c.value} class="swatch" style={{ background: themed(c.value) }}>
             <input type="radio" name="color" aria-label={c.name} checked={color === c.value} onChange={() => setColor(c.value)} />
           </label>
         ))}

@@ -4,6 +4,7 @@ import { monthGrid, type Month } from '../domain/dates';
 import { loggedDays, type Habit } from '../domain/habits';
 import { periodTitle } from '../domain/period';
 import { longDate } from './Pixel';
+import { useThemed } from './theme';
 
 // Lets an SVG shape act as a button, for touch and keyboard.
 const asButton = (label: string, disabled: boolean, act: () => void) => ({
@@ -24,10 +25,11 @@ type MonthProps = { shown: Month; habit: Habit; today: string; onDay: (day: stri
 
 export function MonthCircle({ shown, habit, today, onDay }: MonthProps) {
   const { days } = monthGrid(shown);
+  const base = useThemed()(habit.color);
   return (
     <svg class="circle" viewBox="-150 -150 300 300" role="group" aria-label="Circular month">
       {days.map((day, i) => {
-        const painted = paint(habit, day);
+        const painted = paint(habit, day, base);
         const [x, y] = point(128, (i + 0.5) / days.length);
         const label = painted?.label ? `${longDate(day)}, ${painted.label}` : longDate(day);
         return (
@@ -46,6 +48,7 @@ type YearProps = { year: number; habit: Habit; today: string; onMonth: (firstDay
 /** Twelve slices, one per month, with day 1 at the centre. Tap a slice to open the month. */
 export function YearCircle({ year, habit, today, onMonth }: YearProps) {
   const logged = loggedDays(habit);
+  const base = useThemed()(habit.color);
   const inner = 40;
   const ring = (148 - inner) / 31;
   return (
@@ -60,7 +63,7 @@ export function YearCircle({ year, habit, today, onMonth }: YearProps) {
           <g key={month} class="sector" {...asButton(label, days[0] > today, () => onMonth(days[0]))}>
             <text x={x} y={y}>{name[0]}</text>
             {days.map((day, i) => {
-              const painted = paint(habit, day);
+              const painted = paint(habit, day, base);
               return (
                 <path
                   key={day}
