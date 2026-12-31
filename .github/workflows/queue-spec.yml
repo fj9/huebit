@@ -1,20 +1,106 @@
-name: Queue spec
+name: Queue spec stage
 
-# Thin caller: all logic lives in the private factory repo (ADR-0002).
-# Runs when a human adds the `spec-me` label to an issue. It makes no model call and
-# needs no secrets: it checks the issue and notifies you to run `pdlc spec <n>` locally (ADR-0010).
+# Self-contained copy of the factory workflow, so it also works when this repo is public
+# (a public repo cannot call a reusable workflow stored in a private repo). Source:
+# fj9/symmetrical-funicular/.github/workflows/queue-spec.yml. Keep the two in step by hand.
+
+# Stage 1 to 2 of the PDLC, step 1 of 2 (ADR-0010). A human adds the `spec-me`
+# label to an idea issue. This workflow makes NO model call and uses NO secrets:
+# it checks the issue is complete, queues the work, and notifies the owner, who
+# then runs the agent locally with `pdlc spec <n>`.
+#
+
 on:
   issues:
     types: [labeled]
 
+# Nothing at workflow level; the job asks for what it needs.
 permissions: {}
+
+# One run per issue at a time. Queue rather than cancel.
+concurrency:
+  group: queue-spec-${{ github.repository }}-${{ github.event.issue.number }}
+  cancel-in-progress: false
 
 jobs:
   queue:
-    if: github.event.label.name == 'spec-me'
-    # A called workflow can use at most what the caller grants.
+    name: Queue spec work
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.label.name == 'spec-me' &&
+      !github.event.repository.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       issues: write
-    # While proving the stages in the sandbox, @main is fine. Pin to a tag (@v1) once the factory
-    # stabilises (ADR-0002).
-    uses: fj9/symmetrical-funicular/.github/workflows/queue-spec.yml@main
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      SENDER: ${{ github.event.sender.login }}
+      IS_CHANGE: ${{ contains(github.event.issue.labels.*.name, 'change') }}
+    steps:
+      - name: Check the label was added by someone with write access
+        run: |
+          perm=$(gh api "repos/$REPO/collaborators/$SENDER/permission" --jq .permission)
+          case "$perm" in
+            admin|maintain|write) ;;
+            *) echo "::error::Label added by a user without write access; refusing to queue."; exit 1 ;;
+          esac
+
+      # Issue text is untrusted. It is read into a file and parsed with awk;
+      # it is never interpolated into a shell command.
+      - name: Fetch issue body
+        run: gh api "repos/$REPO/issues/$ISSUE_NUMBER" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
+
+      - name: Check required fields are filled in
+        id: check
+        run: |
+          body="$RUNNER_TEMP/body.md"
+          section() {
+            awk -v h="### $1" 'index($0, h) == 1 { f = 1; next } /^### / { f = 0 } f' "$body" \
+              | sed '/^[[:space:]]*$/d'
+          }
+          missing=""
+          # Change requests (label `change`) have a different form from new app ideas.
+          if [ "$IS_CHANGE" = "true" ]; then
+            fields=("What should change?" "Why?" "Must not change, or out of scope")
+          else
+            fields=("Audience" "Problem" "Done means" "Constraints")
+          fi
+          for name in "${fields[@]}"; do
+            text=$(section "$name")
+            if [ -z "$text" ] || [ "$text" = "_No response_" ]; then
+              missing="${missing:+$missing, }$name"
+            fi
+          done
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
+
+      - name: Queue the work and notify the owner
+        if: steps.check.outputs.missing == ''
+        run: |
+          gh label create agent-queued --repo "$REPO" --color 5319e7 \
+            --description "Waiting for the owner to run the agent locally" 2>/dev/null || true
+          gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-label agent-queued --remove-label spec-me
+          {
+            printf '@%s the spec stage is queued and waiting for you.\n\n' "$OWNER"
+            printf 'In your clone of `%s`, run:\n\n' "$REPO"
+            printf '```\npdlc spec %s\n```\n\n' "$ISSUE_NUMBER"
+            if [ "$IS_CHANGE" = "true" ]; then
+              printf 'It drafts `docs/changes/issue-%s.md` locally. You review it, then `pdlc finish %s` opens the PR.\n' "$ISSUE_NUMBER" "$ISSUE_NUMBER"
+            else
+              printf 'It drafts `docs/brief.md` locally. You review it, then `pdlc finish %s` opens the PR.\n' "$ISSUE_NUMBER"
+            fi
+            printf 'To regenerate after answering open questions, comment on this issue and add `spec-me` again.\n'
+          } > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+
+      - name: Explain what is missing
+        if: steps.check.outputs.missing != ''
+        env:
+          MISSING: ${{ steps.check.outputs.missing }}
+        run: |
+          gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --remove-label spec-me
+          printf 'The spec stage was not queued. These required fields are empty: %s.\n\nEdit the issue, then add `spec-me` again.\n' "$MISSING" > "$RUNNER_TEMP/comment.md"
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
