@@ -17,3 +17,78 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Opens the built app in a real browser at phone size, checks it loads without errors
+  # and runs the story checks in e2e/. Screenshots are kept as an artifact.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: '1'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: e2e-screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # Shows the screenshots in the pull request. Runs no code from the PR: it only moves the
+  # pictures from the artifact to a `screenshots` branch and comments. Public repos only,
+  # because the images are linked from raw.githubusercontent.com.
+  screenshots:
+    needs: e2e
+    if: >-
+      always() && needs.e2e.result != 'skipped' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+      E2E_RESULT: ${{ needs.e2e.result }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: screenshots
+          path: shots
+        continue-on-error: true
+      - name: Publish screenshots and comment
+        run: |
+          set -euo pipefail
+          marker='<!-- e2e-screenshots -->'
+          body="$marker"$'\n'"### Browser check: ${E2E_RESULT}"$'\n\n'
+          if ls shots/*.png >/dev/null 2>&1; then
+            git config --global user.name "github-actions"
+            git config --global user.email "github-actions@users.noreply.github.com"
+            git init -q pics && cd pics
+            git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+            if git fetch -q --depth=1 origin screenshots 2>/dev/null; then git checkout -q -b screenshots FETCH_HEAD; else git checkout -q --orphan screenshots; fi
+            rm -rf "pr-${PR}"; mkdir -p "pr-${PR}"; cp ../shots/*.png "pr-${PR}/"
+            git add -A; git commit -q -m "Screenshots for PR ${PR} at ${SHA:0:7}" || true
+            git push -q origin screenshots
+            cd ..
+            for f in shots/*.png; do
+              n="$(basename "$f")"
+              body+="**${n%.png}**"$'\n'"![${n%.png}](https://raw.githubusercontent.com/${REPO}/screenshots/pr-${PR}/${n}?v=${SHA:0:7})"$'\n\n'
+            done
+          else
+            body+="No screenshots were produced."$'\n'
+          fi
+          id="$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate --jq '.[] | select(.user.login=="github-actions[bot]") | select(.body | startswith("<!-- e2e-screenshots -->")) | .id' | tail -n 1)"
+          if [ -n "$id" ]; then gh api -X PATCH "repos/${REPO}/issues/comments/${id}" -f body="$body" >/dev/null
+          else gh api "repos/${REPO}/issues/${PR}/comments" -f body="$body" >/dev/null; fi

@@ -6,3 +6,8 @@ CLAUDE.local.md
 
 # Written by `pdlc collect`; untrusted issue text, never committed (ADR-0010)
 .spec-input/
+
+# Browser test output (CI uploads screenshots)
+e2e-screenshots/
+e2e-results/
+playwright-report/

@@ -9,13 +9,16 @@
     "test": "vitest run",
     "build": "vite build",
     "icons": "node scripts/make-icons.mjs",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.0",
     "preact": "^10.24.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@preact/preset-vite": "^2.9.0",
     "@testing-library/preact": "^3.2.4",
     "@types/node": "^22.20.8",
