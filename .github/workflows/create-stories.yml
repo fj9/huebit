@@ -1,0 +1,43 @@
+name: Create stories
+
+# Runs when a merged stories PR adds or changes docs/plans/issue-<n>-stories.md on main.
+# Creates one Story issue per story, linked to issue <n>. No model call, no secrets
+# beyond the built-in token. Self-contained so it also works in a public repo.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/plans/issue-*-stories.md']
+
+permissions: {}
+
+concurrency:
+  group: create-stories-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create story issues for each changed stories file
+        run: |
+          set -euo pipefail
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then range="$AFTER^!"; else range="$BEFORE..$AFTER"; fi
+          git diff --name-only --diff-filter=AM "$range" -- 'docs/plans/issue-*-stories.md' | while IFS= read -r f; do
+            if [[ "$f" =~ ^docs/plans/issue-([0-9]+)-stories\.md$ ]]; then
+              bash scripts/create-stories.sh "${BASH_REMATCH[1]}" "$f"
+            else
+              echo "::warning::Ignoring unexpected path"
+            fi
+          done
