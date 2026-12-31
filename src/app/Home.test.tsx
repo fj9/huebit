@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Home } from './Home';
 
@@ -55,6 +55,21 @@ describe('Home', () => {
     await vi.waitFor(() => expect(localStorage.getItem('huebit:habits')).toContain('2026-12-03'));
     fireEvent.click(screen.getByRole('button', { name: '20 December 2026' }));
     expect(localStorage.getItem('huebit:habits')).not.toContain('2026-12-20');
+  });
+
+  it('compares chosen habits and logs from their grids', async () => {
+    localStorage.setItem('huebit:habits', JSON.stringify({ v: 1, habits: [
+      { id: 'a', name: 'Read', color: '#f472b6', days: [] },
+      { id: 'b', name: 'Run', color: '#4ade80', days: [] },
+    ] }));
+    render(<Home />);
+    fireEvent.click(button('Compare'));
+    const run = await screen.findByRole('region', { name: 'Run' });
+    fireEvent.click(within(run).getByRole('button', { name: '3 December 2026' }));
+    await vi.waitFor(() => expect(within(run).getByRole('button', { name: '3 December 2026' }).getAttribute('aria-pressed')).toBe('true'));
+    expect(within(screen.getByRole('region', { name: 'Read' })).getByRole('button', { name: '3 December 2026' }).getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Read' }));
+    await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Read' })).toBeNull());
   });
 
   it('renames a habit, keeping its days, and deletes only after confirming', async () => {
